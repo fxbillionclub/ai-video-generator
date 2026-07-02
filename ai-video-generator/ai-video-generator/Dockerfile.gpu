@@ -1,0 +1,50 @@
+# GPU-enabled Dockerfile for AI Video Generator
+FROM nvidia/cuda:11.8.0-cudnn8-runtime-ubuntu22.04
+
+# Set environment variables
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    python3.10 \
+    python3-pip \
+    ffmpeg \
+    libsm6 \
+    libxext6 \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /usr/bin/python3.10 /usr/bin/python
+
+# Set working directory
+WORKDIR /app
+
+# Copy requirements first for caching
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY src/ ./src/
+COPY web/ ./web/
+COPY *.py ./
+COPY *.md ./
+COPY *.txt ./
+COPY *.sh ./
+COPY *.bat ./
+
+# Create necessary directories
+RUN mkdir -p output projects exports temp cache uploads
+
+# Expose port for web version
+EXPOSE 5000
+
+# Environment variables
+ENV FLASK_APP=web/app.py
+ENV FLASK_ENV=production
+
+# Default command (web version)
+CMD ["python", "-m", "web.app"]

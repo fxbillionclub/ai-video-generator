@@ -1,0 +1,64 @@
+# Docker Compose for AI Video Generator
+version: '3.8'
+
+services:
+  # AI Video Generator Web App
+  video-generator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-video-generator
+    ports:
+      - "5000:5000"    # Web app
+    volumes:
+      - ./output:/app/output
+      - ./projects:/app/projects
+      - ./uploads:/app/uploads
+      - ./config:/app/config
+    environment:
+      - FLASK_APP=web/app.py
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Optional: GPU-enabled version (for NVIDIA GPUs)
+  video-generator-gpu:
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    container_name: ai-video-generator-gpu
+    ports:
+      - "5001:5000"
+    volumes:
+      - ./output:/app/output
+      - ./projects:/app/projects
+      - ./uploads:/app/uploads
+      - ./config:/app/config
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - $HOME/.Xauthority:/root/.Xauthority
+    environment:
+      - FLASK_APP=web/app.py
+      - FLASK_ENV=production
+      - DISPLAY=$DISPLAY
+      - NVIDIA_VISIBLE_DEVICES=all
+      - PYTHONUNBUFFERED=1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    profiles:
+      - gpu  # Only started with: docker-compose --profile gpu up
+
+networks:
+  default:
+    name: ai-video-network
+    driver: bridge
