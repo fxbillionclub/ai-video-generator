@@ -363,7 +363,7 @@ MIT License - See [LICENSE](LICENSE) file.
 ---
 
 <p align="center">
-  Made with ❤️ by <a href="https://github.com/yourusername">Your Name</a>
+  Made with ❤️ by <a href="https://github.com/fxbillionclub">Arun Varma </a>
 </p>
 
 <p align="center">
